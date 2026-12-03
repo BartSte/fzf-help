@@ -55,6 +55,24 @@ teardown() {
     assert_output --partial $'7:--backup\n20:--update'
 }
 
+@test "Previews git clone options in a formatted manual" {
+    local help definition
+    help="$BATS_TEST_TMPDIR/git-clone-help.txt"
+    export HELP_MESSAGE_CMD="cat \"$help\""
+
+    for definition in \
+        $'    \e[1m-o\e[22m <name>, \e[1m--origin\e[22m <name>' \
+        $'    -\b-o\bo <name>, -\b--\b-o\bor\bri\big\bgi\bin\bn <name>'; do
+        printf '%s\n' 'SYNOPSIS' '    git clone [-o <name>]' 'OPTIONS' \
+            "$definition" '        Use <name> for the remote.' > "$help"
+
+        run fzf-select-option -d 'git clone'
+
+        assert_success
+        assert_output --partial $'4:-o\n4:--origin'
+    done
+}
+
 @test "Returns only the selected option name" {
     local fzf_dir help
     fzf_dir="$BATS_TEST_TMPDIR/fzf-bin"

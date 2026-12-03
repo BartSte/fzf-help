@@ -105,10 +105,22 @@ set_fzf_help_opts() {
     fi
 }
 
+read_help_for_matching() {
+    FZF_HELP_MESSAGE_PATH="$help_message" "$dir/help-message" "$cmd" | awk '
+        {
+            # Man pages can use SGR or backspace overstrikes for emphasis.
+            # Remove formatting without changing the preview line numbers.
+            gsub(/\033\[[0-9;:]*m/, "")
+            gsub(/.\010/, "")
+            print
+        }
+    '
+}
+
 get_options() {
     local options status
 
-    if options=$(FZF_HELP_MESSAGE_PATH="$help_message" "$dir/help-message" "$cmd" | "$dir/cli-options"); then
+    if options=$("$dir/cli-options" < "$matching_help"); then
         printf '%s\n' "$options"
     else
         status=$?
@@ -192,7 +204,7 @@ select_definition_lines() {
                 print selected_line[option] ":" option
             }
         }
-    ' "$help_message" - <<<"$options"
+    ' "$matching_help" - <<<"$options"
 }
 
 shell_quote() {
@@ -273,7 +285,10 @@ set_fzf_help_opts
 
 dir=$(dirname "$(realpath "${BASH_SOURCE:-$0}")")
 help_message=$("$dir/make-temp" "fzf-help-message")
-trap 'rm -f "$help_message"' EXIT
+matching_help=""
+trap 'rm -f "$help_message" ${matching_help:+"$matching_help"}' EXIT
+matching_help=$("$dir/make-temp" "fzf-help-matching")
+read_help_for_matching > "$matching_help"
 options=$(get_options)
 options=$(select_definition_lines "$options")
 preview_cmd=$(get_preview_cmd "$options")
