@@ -1,0 +1,10 @@
+|Examples:
+|  tar -cf archive.tar foo bar  # Create archive.tar from files foo and bar.
+|  tar -tvf archive.tar         # List all files in archive.tar verbosely.
+|  tar -xf archive.tar          # Extract all files from archive.tar.
+-A --catenate --concatenate|  -A, --catenate, --concatenate   append tar files to an archive
+-c --create|  -c, --create               create a new archive
+--delete|      --delete               delete from the archive (not on mag tapes!)
+-d --diff --compare|  -d, --diff, --compare      find differences between archive and file system
+-t --list|  -t, --list                 list the contents of an archive
+-x --extract --get|  -x, --extract, --get       extract files from an archive

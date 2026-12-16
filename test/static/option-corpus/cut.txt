@@ -1,0 +1,14 @@
+-b --bytes|  -b, --bytes=LIST
+-c --characters|  -c, --characters=LIST
+--complement|      --complement
+-d --delimiter|  -d, --delimiter=DELIM
+-f --fields|  -f, --fields=LIST
+|         select only these fields;  also print any line that contains
+|         no delimiter character, unless the -s option is specified
+-F|  -F LIST
+|         like -f, but also implies -w and -O ' '
+-n --no-partial|  -n, --no-partial
+-O --output-delimiter|  -O, --output-delimiter=STRING
+-s --only-delimited|  -s, --only-delimited
+-w --whitespace-delimited|  -w, --whitespace-delimited[=trimmed]
+-z --zero-terminated|  -z, --zero-terminated

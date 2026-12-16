@@ -1,0 +1,17 @@
+--interactive|     git commit [-a | --interactive | --patch] [-s] [-v] [-u[<mode>]] [--amend]
+-a --all|     -a, --all
+-p --patch|     -p, --patch
+-U --unified|     -U<n>, --unified=<n>
+-C --reuse-message|     -C <commit>, --reuse-message=<commit>
+-c --reedit-message|     -c <commit>, --reedit-message=<commit>
+--fixup|     --fixup=[(amend|reword):]<commit>
+-z --null|     -z, --null
+-F --file|     -F <file>, --file=<file>
+-m --message|     -m <msg>, --message=<msg>
+-s --signoff --no-signoff|     -s, --signoff, --no-signoff
+-n --verify --no-verify|     -n, --verify, --no-verify
+--amend|     --amend
+-u --untracked-files|     -u[<mode>], --untracked-files[=<mode>]
+-v --verbose|     -v, --verbose
+-S --gpg-sign --no-gpg-sign|     -S[<key-id>], --gpg-sign[=<key-id>], --no-gpg-sign
+|     --

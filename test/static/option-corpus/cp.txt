@@ -1,0 +1,15 @@
+|Usage: cp [OPTION]... [-T] SOURCE DEST
+|  or:  cp [OPTION]... SOURCE... DIRECTORY
+|  or:  cp [OPTION]... -t DIRECTORY SOURCE...
+-a --archive|  -a, --archive
+--backup|      --backup[=CONTROL]
+-b|  -b
+-R -r --recursive|  -R, -r, --recursive
+--reflink|      --reflink[=WHEN]
+-S --suffix|  -S, --suffix=SUFFIX
+-t --target-directory|  -t, --target-directory=DIRECTORY
+-T --no-target-directory|  -T, --no-target-directory
+--update|      --update[=UPDATE]
+-u|  -u
+|         equivalent to --update[=older].  See below
+-v --verbose|  -v, --verbose

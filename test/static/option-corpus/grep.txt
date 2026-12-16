@@ -1,0 +1,13 @@
+|Usage: grep [OPTION]... PATTERNS [FILE]...
+|Search for PATTERNS in each FILE.
+|Example: grep -i 'hello world' menu.h main.c
+-e --regexp|  -e, --regexp=PATTERNS     use PATTERNS for matching
+-f --file|  -f, --file=FILE           take PATTERNS from FILE
+-i --ignore-case|  -i, --ignore-case         ignore case distinctions in patterns and data
+-q --quiet --silent|  -q, --quiet, --silent     suppress all normal output
+|Context control:
+-B --before-context|  -B, --before-context=NUM  print NUM lines of leading context
+-A --after-context|  -A, --after-context=NUM   print NUM lines of trailing context
+-C --context|  -C, --context=NUM         print NUM lines of output context
+|  -NUM                      same as --context=NUM
+--group-separator|      --group-separator=SEP  print SEP on line between matches with context

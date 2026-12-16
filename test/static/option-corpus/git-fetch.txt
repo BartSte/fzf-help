@@ -1,0 +1,17 @@
+|     git fetch [<options>] [<repository> [<refspec>...]]
+|     git fetch [<options>] <group>
+|     git fetch --multiple [<options>] [(<repository>|<group>)...]
+|     git fetch --all [<options>]
+--all --no-all|     --all, --no-all
+-a --append|     -a, --append
+--atomic|     --atomic
+--depth|     --depth=<depth>
+--deepen|     --deepen=<depth>
+--write-fetch-head --no-write-fetch-head|     --write-fetch-head, --no-write-fetch-head
+-f --force|     -f, --force
+--multiple|     --multiple
+--auto-maintenance --no-auto-maintenance --auto-gc --no-auto-gc|     --auto-maintenance, --no-auto-maintenance, --auto-gc, --no-auto-gc
+-p --prune|     -p, --prune
+-P --prune-tags|     -P, --prune-tags
+--recurse-submodules|     --recurse-submodules[=(yes|on-demand|no)]
+-j --jobs|     -j <n>, --jobs=<n>

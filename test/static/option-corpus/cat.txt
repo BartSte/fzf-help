@@ -1,0 +1,15 @@
+|Usage: cat [OPTION]... [FILE]...
+-A --show-all|  -A, --show-all           equivalent to -vET
+-b --number-nonblank|  -b, --number-nonblank    number nonempty output lines, overrides -n
+-e|  -e                       equivalent to -vE
+-E --show-ends|  -E, --show-ends          display $ or ^M$ at end of each line
+-n --number|  -n, --number             number all output lines
+-s --squeeze-blank|  -s, --squeeze-blank      suppress repeated empty output lines
+-t|  -t                       equivalent to -vT
+-T --show-tabs|  -T, --show-tabs          display TAB characters as ^I
+-u|  -u                       (ignored)
+-v --show-nonprinting|  -v, --show-nonprinting   use ^ and M- notation, except for LFD and TAB
+--help|      --help
+|         display this help and exit
+--version|      --version
+|         output version information and exit

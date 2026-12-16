@@ -155,7 +155,7 @@ get_preview_cmd() {
 }
 
 remove_line_numbers() {
-    sed "s/^.*://g"
+    sed 's/^[0-9]*://'
 }
 
 select_options() {

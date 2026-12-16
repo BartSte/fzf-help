@@ -1,0 +1,13 @@
+-e --exact|    -e, --exact              Enable exact-match
+--no-extended|    +x, --no-extended        Disable extended-search mode
+-i --ignore-case|    -i, --ignore-case        Case-insensitive match
+--no-ignore-case|    +i, --no-ignore-case     Case-sensitive match
+--smart-case|        --smart-case         Smart-case match (default)
+--scheme|    --scheme=SCHEME          Scoring scheme [default|path|history]
+-n --nth|    -n, --nth=N[,..]         Comma-separated list of field index expressions
+|                             for limiting search scope. Each can be a non-zero
+|                             integer or a range expression ([BEGIN]..[END]).
+--with-nth|    --with-nth=N[,..]        Transform the presentation of each line using
+|                             field index expressions
+--accept-nth|    --accept-nth=N[,..]      Define which fields to print on accept
+-d --delimiter|    -d, --delimiter=STR      Field delimiter regex (default: AWK-style)

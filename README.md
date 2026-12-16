@@ -447,6 +447,34 @@ The `./bats` file runs `./test/bats/bin/bats`.
 
 For more information, see the [bats-core documentation](https://bats-core.readthedocs.io/en/stable/)
 
+### Option regression tests
+
+`test/option-corpus.bats` checks the option list, its order, and the preview
+line for each name. The tests use fixed help text from
+`test/static/option-corpus/`. They run without the original commands or
+their shell completions.
+
+Each row contains the expected names, a `|`, and the original help line.
+Leave the first field empty for lines that add no options. For example:
+
+```text
+|Usage: example [-o <name>]
+-o --origin|     -o<name>, --origin=<name>
+```
+
+To add a case, copy the relevant help lines and mark each name once on its
+expected preview line. Add the file name without `.txt` to a `check_options`
+call. Use the manual or a shell completion to check the names independently.
+Completions can omit options or include names absent from the help text.
+
+The fixtures include excerpts from command help and Git 2.56.1 manuals.
+The curl 8.24.0 fixture contains the full `curl --help all` output. The Zsh
+`_curl` completion confirmed all 333 names. The default extractor skips the
+eight dotted names. The tests also use names from `_cat`, `_jq`, and `_bat`.
+
+If `timeout` is available, a separate test adds 20,000 description lines to
+the curl fixture. Its ten-second limit catches large startup delays.
+
 ## Release process
 
 1. Make the release changes on `develop`.
