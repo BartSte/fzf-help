@@ -63,7 +63,7 @@ teardown() {
     for definition in \
         $'    \e[1m-o\e[22m <name>, \e[1m--origin\e[22m <name>' \
         $'    -\b-o\bo <name>, -\b--\b-o\bor\bri\big\bgi\bin\bn <name>'; do
-        printf '%s\n' 'SYNOPSIS' '    git clone [-o <name>]' 'OPTIONS' \
+        printf '%s\n' 'SYNOPSIS' '    git clone [-o <name>] [--origin <name>]' 'OPTIONS' \
             "$definition" '        Use <name> for the remote.' > "$help"
 
         run fzf-select-option -d 'git clone'
@@ -71,6 +71,30 @@ teardown() {
         assert_success
         assert_output --partial $'4:-o\n4:--origin'
     done
+}
+
+@test "Previews git clone definitions with attached arguments" {
+    export HELP_MESSAGE_CMD="cat <<'HELP'
+    git clone [-o <name>] [-b <name>] [-u <upload-pack>]
+OPTIONS
+    -o<name>, --origin=<name>
+    -b<name>, --branch=<name>
+    -u<upload-pack>, --upload-pack=<upload-pack>
+HELP"
+
+    run fzf-select-option -d 'git clone'
+
+    assert_success
+    assert_output --partial $'3:-o\n3:--origin\n4:-b\n4:--branch\n5:-u\n5:--upload-pack'
+}
+
+@test "Keeps complete option names in order in the synopsis and alias list" {
+    export HELP_MESSAGE_CMD="printf '%s\n' 'Usage: cmd [-h] [--foo] [-x] [-f]' '  --help, -h  Show help.'"
+
+    run fzf-select-option -d example
+
+    assert_success
+    assert_output --partial $'1:--foo\n1:-x\n1:-f\n2:--help\n2:-h'
 }
 
 @test "Extracts options and finds definitions in formatted help" {

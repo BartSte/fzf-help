@@ -174,11 +174,15 @@ and the `--help` documentation in the preview window. You can press `ctrl-a`
 again to toggle the preview window to the bottom or the right of the widget.
 This is useful when you do not like page wrapping.
 
-The selector shows each option once, in the order of its preview line in the
-help text. Aliases on the same line keep their order from left to right.
-The preview opens at the option's definition when the help text makes it
-identifiable. Otherwise, it opens at the first mention of the option. You can
-still scroll through the full help message in the preview.
+The selector lists each option once, in the order of its preview line.
+Aliases on the same line appear from left to right. The selector makes a
+best effort to find each definition. Help formats vary, so it can select
+an example or a synopsis instead. If it finds no definition, it uses the
+first match.
+
+With `bat`, the preview highlights the selected line and omits text more than
+half a window above it. Without `bat`, the preview shows the full help text
+from the start.
 
 ### Default option support
 
@@ -285,13 +289,10 @@ The following environment variables can be set to configure the behaviour of
 reports each match as `line-number:name`. Repeated matches remain in the
 output, and each match keeps its source line number.
 
-`src/fzf-select-option` shows one row for each extracted name. For each name,
-it scans the cached help message for a likely definition. It prefers a line
-that begins with the option or lists it after an alias. Indented text below
-the line or a spaced description on the same line makes a definition more
-likely. If the selector cannot identify a definition, it uses the first
-extracted match. This rule cannot identify every help format, and it can
-mistake a prose mention for a definition.
+`src/fzf-select-option-definitions.awk` scans the cached help text once for
+lines that start with an option. It checks each name and alias against the
+extracted names. An argument placeholder, an aligned description, or an
+indented description below the line makes a definition more likely.
 
 The source assembles the PCRE from named boundary, long-name, and short-name
 parts. This expanded expression has the same behavior:

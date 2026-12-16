@@ -1,37 +1,34 @@
-function definition_score(line_number, option, text, indent, position, prefix, suffix, after_option, next_line, next_text, next_indent, score) {
-    text = help_line[line_number]
+function has_description_below(line, indent,    next_line) {
+    next_line = line + 1
+    while (next_line <= line + 3 && help_line[next_line] ~ /^[[:space:]]*$/) next_line++
+    return match(help_line[next_line], /[^[:space:]]/) > indent + 1
+}
+
+function scan_header(line,    text, indent, column, name, score) {
+    text = help_line[line]
     sub(/^[[:space:]]*/, "", text)
-    indent = length(help_line[line_number]) - length(text)
-    position = index(text, option)
-    if (position == 0) return 0
+    indent = length(help_line[line]) - length(text)
 
-    prefix = substr(text, 1, position - 1)
-    suffix = substr(text, position + length(option), 1)
-    if (suffix != "" && index(" \t[=,/|:", suffix) == 0) return 0
+    # Read complete names from the start of the line and after alias separators.
+    # A colon can be a short option itself (-:) or end a name (--help:).
+    while (match(text, /^(-|‐)(:|[^[:space:],\/|=<:[]+)/)) {
+        column = length(help_line[line]) - length(text) + 1
+        name = substr(text, 1, RLENGTH)
+        text = substr(text, RLENGTH + 1)
+        score = (column == indent + 1) ? 1 : 2
 
-    if (position == 1) {
-        score = 1
-    } else if (prefix ~ /^[-‐][^[:space:],\/|]+[[:space:]]*[,\/|][[:space:]]*$/) {
-        score = 2
-    } else {
-        return 0
+        # Skip the argument before looking for a description or another alias.
+        if (sub(/^(\[[^]]*\]|=[^[:space:],]+|[[:space:]]*<[^>]+>)/, "", text)) score += 2
+        if (text ~ /^[[:space:]][[:space:]]+[^[:space:]]/ ||
+            (text ~ /^[[:space:]]*$/ && has_description_below(line, indent))) score += 2
+
+        if (name in selected_line && score > best_score[name]) {
+            selected_line[name] = line
+            selected_column[name] = column
+            best_score[name] = score
+        }
+        if (!sub(/^[[:space:]]*[,\/|][[:space:]]*/, "", text)) break
     }
-
-    # Description layout gives stronger evidence than the option prefix alone.
-    after_option = substr(text, position + length(option))
-    if (after_option ~ /^(\[[^]]*\]|=[^[:space:]]+)/) score += 2
-    if (after_option ~ /^[[:space:]][[:space:]]+[^[:space:]]/ ||
-        after_option ~ /^(\[[^]]*\]|=[^[:space:]]+)[[:space:]][[:space:]]+[^[:space:]]/) score += 2
-
-    next_line = line_number + 1
-    while (next_line <= line_number + 3 && help_line[next_line] ~ /^[[:space:]]*$/) next_line++
-    next_text = help_line[next_line]
-    sub(/^[[:space:]]*/, "", next_text)
-    next_indent = length(help_line[next_line]) - length(next_text)
-    if (next_text != "" && next_indent > indent &&
-        (after_option == "" || after_option ~ /^(\[[^]]*\]|=[^[:space:]]+)[[:space:]]*$/)) score += 2
-
-    return score
 }
 
 FILENAME == ARGV[1] {
@@ -49,19 +46,17 @@ FILENAME == ARGV[1] {
     if (!(option in selected_line)) {
         order[++count] = option
         selected_line[option] = line_number
+        # Stable sort keeps prose mentions in extraction order after any header.
+        selected_column[option] = length(help_line[line_number]) + 1
     }
 }
 
 END {
+    for (line = 1; line <= line_count; line++) {
+        if (help_line[line] ~ /^[[:space:]]*(-|‐)/) scan_header(line)
+    }
     for (i = 1; i <= count; i++) {
         option = order[i]
-        for (line_number = 1; line_number <= line_count; line_number++) {
-            score = definition_score(line_number, option)
-            if (score > best_score[option]) {
-                selected_line[option] = line_number
-                best_score[option] = score
-            }
-        }
-        print selected_line[option] ":" index(help_line[selected_line[option]], option) ":" option
+        print selected_line[option] ":" selected_column[option] ":" option
     }
 }
