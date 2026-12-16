@@ -30,6 +30,100 @@ teardown() {
     assert_output "$(cat_static fzf-select-option-mv.txt)"
 }
 
+@test "Lists each option once in definition order, including aliases" {
+    local help input_list
+    help=$(static option-definitions-help.txt)
+    export HELP_MESSAGE_CMD="cat \"$help\""
+
+    run fzf-select-option -d example
+
+    assert_success
+    input_list=$(sed -n '/^stdin:$/,/^$/ { /^stdin:$/d; /^$/d; p; }' <<<"$output")
+    assert_equal "$input_list" $'-f\n--force\n--plain\n--orphan'
+    assert_output --partial $'3:-f\n3:--force\n6:--plain\n7:--orphan'
+}
+
+@test "Finds definitions that the option extractor missed" {
+    local input_list
+    export CLI_OPTIONS_CMD="cat >/dev/null; printf '%s\\n' '8:--backup' '22:--update'"
+
+    run fzf-select-option -d mv
+
+    assert_success
+    input_list=$(sed -n '/^stdin:$/,/^$/ { /^stdin:$/d; /^$/d; p; }' <<<"$output")
+    assert_equal "$input_list" $'--backup\n--update'
+    assert_output --partial $'7:--backup\n20:--update'
+}
+
+@test "Previews git clone options in a formatted manual" {
+    local help definition
+    help="$BATS_TEST_TMPDIR/git-clone-help.txt"
+    export HELP_MESSAGE_CMD="cat \"$help\""
+
+    for definition in \
+        $'    \e[1m-o\e[22m <name>, \e[1m--origin\e[22m <name>' \
+        $'    -\b-o\bo <name>, -\b--\b-o\bor\bri\big\bgi\bin\bn <name>'; do
+        printf '%s\n' 'SYNOPSIS' '    git clone [-o <name>] [--origin <name>]' 'OPTIONS' \
+            "$definition" '        Use <name> for the remote.' > "$help"
+
+        run fzf-select-option -d 'git clone'
+
+        assert_success
+        assert_output --partial $'4:-o\n4:--origin'
+    done
+}
+
+@test "Previews git clone definitions with attached arguments" {
+    export HELP_MESSAGE_CMD="cat <<'HELP'
+    git clone [-o <name>] [-b <name>] [-u <upload-pack>]
+OPTIONS
+    -o<name>, --origin=<name>
+    -b<name>, --branch=<name>
+    -u<upload-pack>, --upload-pack=<upload-pack>
+HELP"
+
+    run fzf-select-option -d 'git clone'
+
+    assert_success
+    assert_output --partial $'3:-o\n3:--origin\n4:-b\n4:--branch\n5:-u\n5:--upload-pack'
+}
+
+@test "Keeps complete option names in order in the synopsis and alias list" {
+    export HELP_MESSAGE_CMD="printf '%s\n' 'Usage: cmd [-h] [--foo] [-x] [-f]' '  --help, -h  Show help.'"
+
+    run fzf-select-option -d example
+
+    assert_success
+    assert_output --partial $'1:--foo\n1:-x\n1:-f\n2:--help\n2:-h'
+}
+
+@test "Extracts options and finds definitions in formatted help" {
+    local help
+    help=$(static formatted-option-definitions-help.txt)
+    export HELP_MESSAGE_CMD="printf '%b' \"\$(cat \"$help\")\""
+
+    run fzf-select-option -d example
+
+    assert_success
+    assert_output --partial $'stdin:\n-t\n--target-directory\n-T\n--no-target-directory\n--help\n--version\n'
+    assert_output --partial $'3:-t\n3:--target-directory\n5:-T\n5:--no-target-directory\n7:--help\n8:--version'
+}
+
+@test "Returns only the selected option name" {
+    local fzf_dir help
+    fzf_dir="$BATS_TEST_TMPDIR/fzf-bin"
+    help=$(static option-definitions-help.txt)
+    mkdir "$fzf_dir"
+    printf '%s\n' '#!/usr/bin/env bash' 'read -r selection' 'printf "%s\\n" "$selection"' > "$fzf_dir/fzf"
+    chmod +x "$fzf_dir/fzf"
+    export HELP_MESSAGE_CMD="cat \"$help\""
+
+    run env PATH="$fzf_dir:$PATH" fzf-select-option example
+
+    assert_success
+    assert_output '-f'
+}
+
 @test "Trims trailing whitespace from command input" {
     run fzf-select-option -d <<< $'mv \t'
 

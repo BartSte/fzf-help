@@ -1,0 +1,13 @@
+-n --null-input|  -n, --null-input          use `null` as the single input value;
+-R --raw-input|  -R, --raw-input           read each line as string instead of JSON;
+-r --raw-output|  -r, --raw-output          output strings without escapes and quotes;
+--raw-output0|      --raw-output0         implies -r and output NUL after each output;
+-j --join-output|  -j, --join-output         implies -r and output without newline after
+|                            each output;
+--tab|      --tab                 use tabs for indentation;
+--indent|      --indent n            use n spaces for indentation (max 7 spaces);
+-f --from-file|  -f, --from-file           load the filter from a file;
+-L --library-path|  -L, --library-path dir    search modules from the directory;
+--arg|      --arg name value      set $name to the string value;
+--argjson|      --argjson name value  set $name to the JSON value;
+|  --                        terminates argument processing;

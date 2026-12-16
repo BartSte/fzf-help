@@ -1,0 +1,9 @@
+-c --stdout|  -c, --stdout      write on standard output, keep original files unchanged
+-d --decompress|  -d, --decompress  decompress
+-n --no-name|  -n, --no-name     do not save or restore the original name and timestamp
+-N --name|  -N, --name        save or restore the original name and timestamp
+-S --suffix|  -S, --suffix=SUF  use suffix SUF on compressed files
+-v --verbose|  -v, --verbose     verbose mode
+-V --version|  -V, --version     display version number
+-1 --fast|  -1, --fast        compress faster
+-9 --best|  -9, --best        compress better

@@ -174,6 +174,16 @@ and the `--help` documentation in the preview window. You can press `ctrl-a`
 again to toggle the preview window to the bottom or the right of the widget.
 This is useful when you do not like page wrapping.
 
+The selector lists each option once, in the order of its preview line.
+Aliases on the same line appear from left to right. The selector makes a
+best effort to find each definition. Help formats vary, so it can select
+an example or a synopsis instead. If it finds no definition, it uses the
+first match.
+
+With `bat`, the preview highlights the selected line and omits text more than
+half a window above it. Without `bat`, the preview shows the full help text
+from the start.
+
 ### Default option support
 
 The default extractor supports common Unix option names:
@@ -278,6 +288,11 @@ The following environment variables can be set to configure the behaviour of
 `src/cli-options` scans the complete help message with a GNU `grep` PCRE. It
 reports each match as `line-number:name`. Repeated matches remain in the
 output, and each match keeps its source line number.
+
+`src/fzf-select-option-definitions.awk` scans the cached help text once for
+lines that start with an option. It checks each name and alias against the
+extracted names. An argument placeholder, an aligned description, or an
+indented description below the line makes a definition more likely.
 
 The source assembles the PCRE from named boundary, long-name, and short-name
 parts. This expanded expression has the same behavior:
@@ -431,6 +446,34 @@ Run all tests:
 The `./bats` file runs `./test/bats/bin/bats`.
 
 For more information, see the [bats-core documentation](https://bats-core.readthedocs.io/en/stable/)
+
+### Option regression tests
+
+`test/option-corpus.bats` checks the option list, its order, and the preview
+line for each name. The tests use fixed help text from
+`test/static/option-corpus/`. They run without the original commands or
+their shell completions.
+
+Each row contains the expected names, a `|`, and the original help line.
+Leave the first field empty for lines that add no options. For example:
+
+```text
+|Usage: example [-o <name>]
+-o --origin|     -o<name>, --origin=<name>
+```
+
+To add a case, copy the relevant help lines and mark each name once on its
+expected preview line. Add the file name without `.txt` to a `check_options`
+call. Use the manual or a shell completion to check the names independently.
+Completions can omit options or include names absent from the help text.
+
+The fixtures include excerpts from command help and Git 2.56.1 manuals.
+The curl 8.24.0 fixture contains the full `curl --help all` output. The Zsh
+`_curl` completion confirmed all 333 names. The default extractor skips the
+eight dotted names. The tests also use names from `_cat`, `_jq`, and `_bat`.
+
+If `timeout` is available, a separate test adds 20,000 description lines to
+the curl fixture. Its ten-second limit catches large startup delays.
 
 ## Release process
 

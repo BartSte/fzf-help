@@ -105,16 +105,33 @@ set_fzf_help_opts() {
     fi
 }
 
+read_help_for_matching() {
+    FZF_HELP_MESSAGE_PATH="$help_message" "$dir/help-message" "$cmd" | awk -f "$dir/fzf-select-option-strip-formatting.awk"
+}
+
 get_options() {
     local options status
 
-    if options=$(FZF_HELP_MESSAGE_PATH="$help_message" "$dir/help-message" "$cmd" | "$dir/cli-options"); then
+    if options=$("$dir/cli-options" < "$matching_help"); then
         printf '%s\n' "$options"
     else
         status=$?
         [[ $status -eq 1 ]] && return 0
         return "$status"
     fi
+}
+
+select_definition_lines() {
+    local options=$1
+
+    if [[ -z $options ]]; then
+        return 0
+    fi
+
+    awk -f "$dir/fzf-select-option-definitions.awk" "$matching_help" - <<<"$options" |
+        # Follow help-page order, with aliases in their order on the same line.
+        LC_ALL=C sort -s -t: -k1,1n -k2,2n |
+        cut -d: -f1,3-
 }
 
 shell_quote() {
@@ -138,7 +155,7 @@ get_preview_cmd() {
 }
 
 remove_line_numbers() {
-    sed "s/^.*://g"
+    sed 's/^[0-9]*://'
 }
 
 select_options() {
@@ -195,7 +212,11 @@ set_fzf_help_opts
 
 dir=$(dirname "$(realpath "${BASH_SOURCE:-$0}")")
 help_message=$("$dir/make-temp" "fzf-help-message")
-trap 'rm -f "$help_message"' EXIT
+matching_help=""
+trap 'rm -f "$help_message" ${matching_help:+"$matching_help"}' EXIT
+matching_help=$("$dir/make-temp" "fzf-help-matching")
+read_help_for_matching > "$matching_help"
 options=$(get_options)
+options=$(select_definition_lines "$options")
 preview_cmd=$(get_preview_cmd "$options")
 show_options "$options" "$preview_cmd"

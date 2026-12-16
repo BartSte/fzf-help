@@ -1,0 +1,8 @@
+-d --debug|  -d,  --debug                     print lots of debugging information
+-q --quiet|  -q,  --quiet                     quiet (no output)
+-v --verbose|  -v,  --verbose                   be verbose (this is the default)
+--no-verbose|  -nv, --no-verbose                turn off verboseness, without being quiet
+--report-speed|       --report-speed=TYPE         output bandwidth as TYPE.  TYPE can be bits
+-i --input-file|  -i,  --input-file=FILE           download URLs found in local or external FILE
+-F --force-html|  -F,  --force-html                treat input file as HTML
+-B --base|  -B,  --base=URL                  resolves HTML input-file links (-i -F)

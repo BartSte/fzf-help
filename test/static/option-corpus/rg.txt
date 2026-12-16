@@ -1,0 +1,11 @@
+-g --glob|  -g, --glob=GLOB                 Include or exclude file paths.
+--glob-case-insensitive|  --glob-case-insensitive         Process all glob patterns case insensitively.
+-G --glob-not|  -G, --glob-not=GLOB             Exclude files and directories matching GLOB.
+-. --hidden|  -., --hidden                    Search hidden files and directories.
+--iglob|  --iglob=GLOB                    Include/exclude paths case insensitively.
+--ignore-file|  --ignore-file=PATH              Specify additional ignore files.
+--ignore-file-case-insensitive|  --ignore-file-case-insensitive  Process ignore files case insensitively.
+-d --max-depth|  -d, --max-depth=NUM             Descend at most NUM directories.
+--max-filesize|  --max-filesize=NUM              Ignore files larger than NUM in size.
+--no-ignore|  --no-ignore                     Don't use ignore files.
+--no-ignore-dot|  --no-ignore-dot                 Don't use .ignore or .rgignore files.

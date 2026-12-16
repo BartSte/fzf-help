@@ -1,0 +1,46 @@
+|SYNOPSIS
+|     git clone [--template=<template-directory>]
+|               [-l] [-s] [--no-hardlinks] [-q] [-n] [--bare] [--mirror]
+|               [-o <name>] [-b <name>] [-u <upload-pack>] [--reference <repository>]
+|               [--dissociate] [--separate-git-dir <git-dir>]
+|               [--depth <depth>] [--[no-]single-branch] [--[no-]tags]
+|               [--recurse-submodules[=<pathspec>]] [--[no-]shallow-submodules]
+|               [--[no-]remote-submodules] [--jobs <n>] [--sparse] [--[no-]reject-shallow]
+|               [--filter=<filter-spec> [--also-filter-submodules]] [--] <repository>
+|               [<directory>]
+|
+|OPTIONS
+-l --local|     -l, --local
+--no-hardlinks|     --no-hardlinks
+-s --shared|     -s, --shared
+--reference --reference-if-able|     --reference=<repository>, --reference-if-able=<repository>
+--dissociate|     --dissociate
+-q --quiet|     -q, --quiet
+-v --verbose|     -v, --verbose
+--progress|     --progress
+--server-option|     --server-option=<option>
+-n --no-checkout|     -n, --no-checkout
+--no-reject-shallow --reject-shallow|     --no-reject-shallow, --reject-shallow
+--bare|     --bare
+--sparse|     --sparse
+--filter|     --filter=<filter-spec>
+--also-filter-submodules|     --also-filter-submodules
+--mirror|     --mirror
+-o --origin|     -o<name>, --origin=<name>
+-b --branch|     -b<name>, --branch=<name>
+--revision|     --revision=<rev>
+-u --upload-pack|     -u<upload-pack>, --upload-pack=<upload-pack>
+--template|     --template=<template-directory>
+-c --config|     -c<key>=<value>, --config=<key>=<value>
+--depth|     --depth=<depth>
+--shallow-since|     --shallow-since=<date>
+--shallow-exclude|     --shallow-exclude=<ref>
+--single-branch --no-single-branch|     --single-branch, --no-single-branch
+--tags --no-tags|     --tags, --no-tags
+--recurse-submodules|     --recurse-submodules[=<pathspec>]
+--shallow-submodules --no-shallow-submodules|     --shallow-submodules, --no-shallow-submodules
+--remote-submodules --no-remote-submodules|     --remote-submodules, --no-remote-submodules
+--separate-git-dir|     --separate-git-dir=<git-dir>
+--ref-format|     --ref-format=<ref-format>
+-j --jobs|     -j<n>, --jobs=<n>
+--bundle-uri|     --bundle-uri=<uri>

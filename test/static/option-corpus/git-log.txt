@@ -1,0 +1,14 @@
+|     git log [<options>] [<revision-range>] [[--] <path>...]
+--follow|     --follow
+--no-decorate --decorate|     --no-decorate, --decorate[=(short|full|auto|no)]
+--decorate-refs --decorate-refs-exclude|     --decorate-refs=<pattern>, --decorate-refs-exclude=<pattern>
+--mailmap --no-mailmap --use-mailmap --no-use-mailmap|     --mailmap, --no-mailmap, --use-mailmap, --no-use-mailmap
+-L|     -L<start>,<end>:<file>, -L:<funcname>:<file>
+-n --max-count|     -<number>, -n <number>, --max-count=<number>
+--since --after|     --since=<date>, --after=<date>
+--until --before|     --until=<date>, --before=<date>
+--author --committer|     --author=<pattern>, --committer=<pattern>
+--grep|     --grep=<pattern>
+--min-parents --max-parents --no-min-parents --no-max-parents|     --min-parents=<number>, --max-parents=<number>, --no-min-parents, --no-max-parents
+--branches|     --branches[=<pattern>]
+--tags|     --tags[=<pattern>]

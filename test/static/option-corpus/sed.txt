@@ -1,0 +1,8 @@
+-n --quiet --silent|  -n, --quiet, --silent
+--debug|      --debug
+-e --expression|  -e script, --expression=script
+-f --file|  -f script-file, --file=script-file
+--follow-symlinks|  --follow-symlinks
+-i --in-place|  -i[SUFFIX], --in-place[=SUFFIX]
+-l --line-length|  -l N, --line-length=N
+--posix|  --posix

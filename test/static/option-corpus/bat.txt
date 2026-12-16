@@ -1,0 +1,13 @@
+-A --show-all|  -A, --show-all
+--nonprintable-notation|      --nonprintable-notation <notation>
+--binary|      --binary <behavior>
+-p|  -p, --plain...
+-l --language|  -l, --language <language>
+--fallback-syntax|      --fallback-syntax <fallback-syntax>
+--fallback-language|          Set a fallback language for undetected syntaxes. [aliases: --fallback-language]
+-H --highlight-line|  -H, --highlight-line <N:M>
+|          Highlight lines N through M.
+--file-name|      --file-name <name>
+|          Specify the name to display for a file.
+-m --map-syntax|  -m, --map-syntax <glob:syntax>
+-r --line-range|  -r, --line-range <N:M>

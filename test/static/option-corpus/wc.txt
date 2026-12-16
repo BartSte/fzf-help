@@ -1,0 +1,8 @@
+-c --bytes|  -c, --bytes
+-m --chars|  -m, --chars
+-l --lines|  -l, --lines
+--debug|      --debug
+--files0-from|      --files0-from=F
+-L --max-line-length|  -L, --max-line-length
+-w --words|  -w, --words
+--total|      --total=WHEN
