@@ -30,7 +30,7 @@ teardown() {
     assert_output "$(cat_static fzf-select-option-mv.txt)"
 }
 
-@test "Shows each option once and previews its definition" {
+@test "Lists each option once in definition order, including aliases" {
     local help input_list
     help=$(static option-definitions-help.txt)
     export HELP_MESSAGE_CMD="cat \"$help\""
@@ -39,8 +39,8 @@ teardown() {
 
     assert_success
     input_list=$(sed -n '/^stdin:$/,/^$/ { /^stdin:$/d; /^$/d; p; }' <<<"$output")
-    assert_equal "$input_list" $'--force\n--plain\n-f\n--orphan'
-    assert_output --partial $'3:--force\n6:--plain\n3:-f\n7:--orphan'
+    assert_equal "$input_list" $'-f\n--force\n--plain\n--orphan'
+    assert_output --partial $'3:-f\n3:--force\n6:--plain\n7:--orphan'
 }
 
 @test "Finds definitions that the option extractor missed" {
@@ -73,6 +73,18 @@ teardown() {
     done
 }
 
+@test "Extracts options and finds definitions in formatted help" {
+    local help
+    help=$(static formatted-option-definitions-help.txt)
+    export HELP_MESSAGE_CMD="printf '%b' \"\$(cat \"$help\")\""
+
+    run fzf-select-option -d example
+
+    assert_success
+    assert_output --partial $'stdin:\n-t\n--target-directory\n-T\n--no-target-directory\n--help\n--version\n'
+    assert_output --partial $'3:-t\n3:--target-directory\n5:-T\n5:--no-target-directory\n7:--help\n8:--version'
+}
+
 @test "Returns only the selected option name" {
     local fzf_dir help
     fzf_dir="$BATS_TEST_TMPDIR/fzf-bin"
@@ -85,7 +97,7 @@ teardown() {
     run env PATH="$fzf_dir:$PATH" fzf-select-option example
 
     assert_success
-    assert_output '--force'
+    assert_output '-f'
 }
 
 @test "Trims trailing whitespace from command input" {

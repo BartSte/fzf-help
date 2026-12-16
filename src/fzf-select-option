@@ -108,8 +108,9 @@ set_fzf_help_opts() {
 read_help_for_matching() {
     FZF_HELP_MESSAGE_PATH="$help_message" "$dir/help-message" "$cmd" | awk '
         {
-            # Man pages can use SGR or backspace overstrikes for emphasis.
-            # Remove formatting without changing the preview line numbers.
+            # Remove OSC 8 hyperlinks, SGR styles, and backspace overstrikes.
+            # Preserve the preview line numbers.
+            gsub(/\033\]8;[^\007\033]*(\007|\033\\)/, "")
             gsub(/\033\[[0-9;:]*m/, "")
             gsub(/.\010/, "")
             print
@@ -201,10 +202,13 @@ select_definition_lines() {
                         best_score[option] = score
                     }
                 }
-                print selected_line[option] ":" option
+                print selected_line[option] ":" index(help_line[selected_line[option]], option) ":" option
             }
         }
-    ' "$matching_help" - <<<"$options"
+    ' "$matching_help" - <<<"$options" |
+        # Follow help-page order, with aliases in their order on the same line.
+        LC_ALL=C sort -s -t: -k1,1n -k2,2n |
+        cut -d: -f1,3-
 }
 
 shell_quote() {

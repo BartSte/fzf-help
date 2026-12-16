@@ -1,0 +1,8 @@
+Usage: example [-T] -t DIRECTORY SOURCE...
+
+  \e]8;;https://example.com/help#--wrong-option\e\\\e[1m-t, --target-directory=DIRECTORY\e[0m\e]8;;\e\\
+         Move sources into DIRECTORY.
+  \e]8;id=target;https://example.com/help#--another-wrong-option\a\e[1m-T, --no-target-directory\e[0m\e]8;;\a
+         Treat the destination as a file.
+      \e[1;34m--help\e[0m  Show help.
+      \e[38:2:100:150:200m--version\e[0m  Show version.

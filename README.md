@@ -174,10 +174,11 @@ and the `--help` documentation in the preview window. You can press `ctrl-a`
 again to toggle the preview window to the bottom or the right of the widget.
 This is useful when you do not like page wrapping.
 
-The selector shows each option once. The preview opens at the option's
-definition when the help text makes it identifiable. Otherwise, it opens at
-the first mention of the option. You can still scroll through the full help
-message in the preview.
+The selector shows each option once, in the order of its preview line in the
+help text. Aliases on the same line keep their order from left to right.
+The preview opens at the option's definition when the help text makes it
+identifiable. Otherwise, it opens at the first mention of the option. You can
+still scroll through the full help message in the preview.
 
 ### Default option support
 

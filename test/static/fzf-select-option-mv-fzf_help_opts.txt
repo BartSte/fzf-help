@@ -1,10 +1,7 @@
 stdin:
--T
--t
 --backup
 -b
 --debug
--v
 -f
 --force
 -i
@@ -15,10 +12,13 @@ stdin:
 --strip-trailing-slashes
 -S
 --suffix
+-t
 --target-directory
+-T
 --no-target-directory
 --update
 -u
+-v
 --verbose
 -Z
 --context
@@ -26,12 +26,9 @@ stdin:
 --version
 
 preview cmd:
-cat '<cache>' | 'fzf-select-option-preview' '19:-T
-18:-t
-7:--backup
+cat '<cache>' | 'fzf-select-option-preview' '7:--backup
 8:-b
 9:--debug
-23:-v
 10:-f
 10:--force
 11:-i
@@ -42,10 +39,13 @@ cat '<cache>' | 'fzf-select-option-preview' '19:-T
 15:--strip-trailing-slashes
 17:-S
 17:--suffix
+18:-t
 18:--target-directory
+19:-T
 19:--no-target-directory
 20:--update
 22:-u
+23:-v
 23:--verbose
 24:-Z
 24:--context
