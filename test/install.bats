@@ -65,6 +65,70 @@ setup_user() {
     diff -r "$BATS_TEST_TMPDIR/before" "$plugin_dir"
 }
 
+@test "A partial upgrade restores replaced files and removes new files before a retry" {
+    setup_user
+    "$repo/install"
+    touch "$plugin_dir/other"
+    cp -R "$plugin_dir" "$BATS_TEST_TMPDIR/before"
+    printf 'new version\n' > "$repo/src/cli-options"
+    touch "$repo/src/added"
+
+    # Move one new file and one replacement, then fail.
+    cat > "$repo/mv" <<'EOF'
+#!/usr/bin/env bash
+set -e
+stage=${2%/*}
+mv_dir=${!#}
+/bin/mv -- "$stage/added" "$stage/cli-options" "$mv_dir/"
+printf "partial move\n"
+exit 1
+EOF
+    chmod +x "$repo/mv"
+    run env PATH="$repo:$PATH" "$repo/install"
+    assert_failure
+    assert_output --partial 'partial move'
+    diff -r "$BATS_TEST_TMPDIR/before" "$plugin_dir"
+
+    "$repo/install"
+    [ -f "$plugin_dir/added" ]
+    cmp "$repo/src/cli-options" "$plugin_dir/cli-options"
+}
+
+@test "A failed file list update restores obsolete files and the previous list" {
+    setup_user
+    touch "$repo/src/old-file"
+    "$repo/install"
+    cp -R "$plugin_dir" "$BATS_TEST_TMPDIR/before"
+    rm "$repo/src/old-file"
+    touch "$repo/src/added"
+    cat > "$repo/mv" <<'EOF'
+#!/usr/bin/env bash
+if [[ ${2##*/} == .fzf-help-files ]]; then
+    printf "file list move failed\n"
+    exit 1
+fi
+exec /bin/mv "$@"
+EOF
+    chmod +x "$repo/mv"
+    run env PATH="$repo:$PATH" "$repo/install"
+    assert_failure
+    assert_output --partial 'file list move failed'
+    diff -r "$BATS_TEST_TMPDIR/before" "$plugin_dir"
+    "$repo/install"
+    [ ! -e "$plugin_dir/old-file" ]
+}
+
+@test "The scripts read the last file name without a final newline" {
+    setup_user
+    "$repo/install"
+    truncate -s -1 "$plugin_dir/.fzf-help-files"
+    "$repo/install"
+    truncate -s -1 "$plugin_dir/.fzf-help-files"
+    "$repo/uninstall"
+    [ ! -e "$plugin_dir" ]
+    "$repo/install"
+}
+
 @test "The scripts reject old flags and unknown arguments before changing files" {
     setup_user
     "$repo/install"

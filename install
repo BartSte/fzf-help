@@ -17,6 +17,25 @@ is_installed() {
     return 1
 }
 
+rollback() {
+    local file failed=false
+    for file in "${added[@]}"; do
+        if [[ ! -e $stage/${file##*/} ]]; then
+            rm -f -- "$file" || failed=true
+        fi
+    done
+    for file in "${previous[@]}"; do
+        if [[ ! $file -ef $backup/${file##*/} ]]; then
+            ln -fP -- "$backup/${file##*/}" "$file" || failed=true
+        fi
+    done
+    if [[ $failed == true ]]; then
+        printf 'Could not restore the installation. See the backup in %s.\n' "$backup" >&2
+        return 1
+    fi
+    rm -rf -- "$stage"
+}
+
 if (( EUID == 0 )); then
     umask 022
 fi
@@ -29,7 +48,9 @@ cp -- "$repo"/src/* "$repo/manual-install.bash" "$repo/uninstall" "$stage/"
 if (( EUID == 0 )); then
     chmod a+rX "$stage"/*
 fi
-for file in "$stage"/*; do
+replacements=("$stage"/*)
+added=()
+for file in "${replacements[@]}"; do
     name=${file##*/}
     if [[ $name == *$'\n'* ]]; then
         printf 'A file name contains a newline.\n' >&2
@@ -40,20 +61,38 @@ for file in "$stage"/*; do
             printf 'File already exists: %s. See the migration instructions in README.md.\n' "$plugin_dir/$name" >&2
             exit 1
         fi
+    else
+        added+=("$plugin_dir/$name")
     fi
     printf '%s\n' "$name"
 done > "$stage/.fzf-help-files"
 
+# Hard links keep the old files intact while mv replaces their directory entries.
+backup="$stage/.backup"
+mkdir -- "$backup"
+previous=()
 obsolete=()
 for file in "${installed_files[@]}"; do
+    if [[ ! -e $file && ! -L $file ]]; then
+        continue
+    fi
+    previous+=("$file")
     if [[ ! -e $stage/${file##*/} ]]; then
         obsolete+=("$file")
     fi
 done
+if [[ -f $manifest ]]; then
+    previous+=("$manifest")
+    ln -P -- "${previous[@]}" "$backup/"
+else
+    added+=("$manifest")
+fi
 
-mv -- "$stage"/* "$plugin_dir/"
+trap rollback EXIT
+mv -- "${replacements[@]}" "$plugin_dir/"
 if (( ${#obsolete[@]} )); then
     rm -f -- "${obsolete[@]}"
 fi
 mv -- "$stage/.fzf-help-files" "$manifest"
+trap 'rm -rf -- "$stage"' EXIT
 printf 'Installed fzf-help in %s.\n' "$plugin_dir"

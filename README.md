@@ -82,6 +82,11 @@ from the effective user ID. They never call `sudo`. Each manual installation
 includes a copy of `uninstall` and a list of installed files in `.fzf-help-files`.
 The uninstaller removes only the files on that list and the list itself.
 
+Manual upgrades use temporary hard links to back up the installed files.
+If the file system does not support hard links, the upgrade stops before it
+replaces any files. If a file move fails, the installer restores the previous
+files. If recovery fails, the installer shows the backup directory.
+
 ### Shell configuration
 
 The examples use the current user installation. For another method, replace

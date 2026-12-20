@@ -34,7 +34,7 @@ read_manifest() {
     fi
 
     # Only accept files directly inside this directory, even if the list changed.
-    while IFS= read -r name; do
+    while IFS= read -r name || [[ -n $name ]]; do
         if [[ -z $name || $name == .* || $name == */* || -d $plugin_dir/$name ]]; then
             printf 'Invalid file name in %s.\n' "$manifest" >&2
             exit 1
