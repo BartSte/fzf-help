@@ -12,6 +12,17 @@ user. A change is always categorized based on the following types:
 
 If a change is breaking, this is mentioned and a major version is released.
 
+# 3.0.0
+
+## Improvement
+
+- **Breaking**: The manual scripts now use the effective user ID. They no longer
+  accept `--user` or `--root`. Regular users install in `$HOME/.local/share/fzf-help`.
+  Root installs in `/usr/local/share/fzf-help`. See the
+  [migration instructions](README.md#migration-from-version-2).
+- Manual upgrades and removal preserve unrelated files. The AUR package keeps
+  `/usr/share/fzf-help` and no longer includes the manual uninstaller.
+
 # 2.5.0
 
 ## Improvement

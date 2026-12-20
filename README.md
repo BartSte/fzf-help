@@ -12,9 +12,8 @@
 - [Supported platforms](#supported-platforms)
 - [Dependencies](#dependencies)
 - [Installation](#installation)
-  - [Manual as root](#manual-as-root)
-  - [Manual as user](#manual-as-user)
-  - [With package manager](#with-package-manager)
+  - [Shell configuration](#shell-configuration)
+  - [Migration from version 2](#migration-from-version-2)
 - [Usage](#usage)
   - [Default option support](#default-option-support)
 - [Configuration](#configuration)
@@ -63,107 +62,84 @@ You can install the optional `bat` dependency with `sudo pacman -S bat`.
 
 ## Installation
 
-### Manual as root
+Choose one method. Each method uses a separate directory.
 
-After installing the dependencies, run the following bash command to install
-`fzf-help` in the `/usr/share/fzf-help` directory:
+| Method | Install | Remove | Directory |
+| --- | --- | --- | --- |
+| Current user | `./install` | `./uninstall` | `$HOME/.local/share/fzf-help` |
+| All users | `sudo ./install` | `sudo ./uninstall` | `/usr/local/share/fzf-help` |
+| Arch Linux (AUR) | `yay -S fzf-help` | `sudo pacman -R fzf-help` | `/usr/share/fzf-help` |
 
-```bash
-bash -c 'tmp_dir=$(mktemp -d); GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/BartSte/fzf-help.git $tmp_dir; $tmp_dir/install; rm -rf $tmp_dir;'
+For a manual installation, clone the repository first.
+
+```sh
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/BartSte/fzf-help.git
+cd fzf-help
 ```
 
-The following sections describe how to setup the key bindings for the
-supported shells.
+Run the install command from the table. The manual scripts select the directory
+from the effective user ID. They never call `sudo`. Each manual installation
+includes a copy of `uninstall` and a list of installed files in `.fzf-help-files`.
+The uninstaller removes only the files on that list and the list itself.
 
-#### zsh
+### Shell configuration
 
-After installation, add the following to your `.zshrc` file:
+The examples use the current user installation. For another method, replace
+`$HOME/.local/share/fzf-help` with the directory from the table. Use only one
+copy per shell. Press Ctrl+A after a command to select options.
+
+For Zsh, add these lines to `~/.zshrc`.
 
 ```zsh
-source /usr/share/fzf-help/fzf-help.zsh
+source "$HOME/.local/share/fzf-help/fzf-help.zsh"
 zle -N fzf-help-widget
 bindkey "^A" fzf-help-widget
 ```
 
-which will bind the `fzf-help-widget` to the `ctrl-a`, which you should trigger
-after typing the command you want to get help for.
-
-#### bash
-
-After installation, you can add the following to your `.bashrc` file:
+For Bash, add these lines to `~/.bashrc`.
 
 ```bash
-source /usr/share/fzf-help/fzf-help.bash
+source "$HOME/.local/share/fzf-help/fzf-help.bash"
 bind -x '"\C-a": fzf-help-widget'
 ```
 
-which will bind the `fzf-help-widget` to the `ctrl-a`, which you should trigger
-after typing the command you want to get help for.
-
-#### fish
-
-After installation, you can add the following to your
-`~/.config/fish/config.fish` file:
+For Fish, add these lines to `~/.config/fish/config.fish`.
 
 ```fish
-source /usr/share/fzf-help/fzf-help.fish
+source "$HOME/.local/share/fzf-help/fzf-help.fish"
 bind \ca fzf-help-widget
 ```
 
-which will bind the `fzf-help-widget` to the `ctrl-a`, which you should trigger
-after typing the command you want to get help for.
+### Migration from version 2
 
-### Manual as user
+Version 3 removes `--user` and `--root`. Replace `./install --user` with
+`./install`. For a system installation, use `sudo ./install`. The same change
+applies to `./uninstall`.
 
-Run the following command to install `fzf-help` in the
-`$HOME/.local/share/fzf-help` directory. Use this if you do not have root
-access.
+- **User installation**. Version 2 has no file list. Move the old
+  `$HOME/.local/share/fzf-help` directory to a backup location before you run
+  `./install`. Keep any unrelated files from the backup.
+- **Manual system installation**. Install the new copy in
+  `/usr/local/share/fzf-help`. Update the `source` line in your shell
+  configuration. Remove only files from the old manual installation that no
+  package owns.
+- **AUR installation only**. Upgrade the package as usual. The path stays the same.
 
-```bash
-bash -c 'tmp_dir=$(mktemp -d); git clone https://github.com/BartSte/fzf-help.git $tmp_dir; $tmp_dir/install --user; rm -rf $tmp_dir;'
+If you used both the old system installer and the AUR, **do not run the old
+uninstaller**. It deletes the entire `/usr/share/fzf-help` directory.
+
+Use `pacman -Qo` for each conflict. This example shows the command for one file.
+
+```sh
+pacman -Qo /usr/share/fzf-help/fzf-select-option-definitions.awk
 ```
 
-#### zsh
+If no package owns the file and it came from the manual installation, move
+it to a backup location. Then reinstall the package and examine the result.
 
-If you use zsh, add the following to your `.zshrc` file:
-
-```zsh
-source $HOME/.local/share/fzf-help/fzf-help.zsh
-zle -N fzf-help-widget
-bindkey "^A" fzf-help-widget
-```
-
-#### bash
-
-If you use bash, you can add the following to your `.bashrc` file:
-
-```bash
-source $HOME/.local/share/fzf-help/fzf-help.bash
-bind -x '"\C-a": fzf-help-widget'
-```
-
-#### fish
-
-If you use fish, you can add the following to your
-`~/.config/fish/config.fish` file:
-
-```fish
-source $HOME/.local/share/fzf-help/fzf-help.fish
-bind \ca fzf-help-widget
-```
-
-### With package manager
-
-The package managers specified below will install `fzf-help` as root. To
-configure the key bindings, follow the instructions in the [Manual as
-root](#manual-as-root) section for your shell.
-
-#### Arch Linux
-
-You can install `fzf-help` from the AUR using for example `yay`:
-
-```bash
+```sh
 yay -S fzf-help
+pacman -Qkk fzf-help
 ```
 
 ## Usage

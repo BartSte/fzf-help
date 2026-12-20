@@ -75,7 +75,7 @@ generate() {
       cd \"\$srcdir/\$pkgname\"
       install -Dm644 LICENCE -t \"\${pkgdir}/usr/share/licenses/\${pkgname}\"
       install -dm755 \"\${pkgdir}/usr/share/\${pkgname}\"
-      cp -dr --no-preserve=ownership {src/*,uninstall} \"\${pkgdir}/usr/share/\${pkgname}\"
+      cp -dr --no-preserve=ownership src/* \"\${pkgdir}/usr/share/\${pkgname}\"
     }"
 }
 

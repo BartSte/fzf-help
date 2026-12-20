@@ -1,80 +1,59 @@
 #!/usr/bin/env bash
+set -eo pipefail
 
-usage() {
-    cat <<EOF
-Usage: $0
-This script will install fzf-help to /usr/share/fzf-help. If you
-want to install without root privileges, use the --user option to install to
-~/.local/share/fzf-help.
+repo=$(CDPATH="" cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=manual-install.bash
+source "$repo/manual-install.bash"
+parse_args "$@"
+read_manifest
 
-Options:
-    --root      Install to /usr/share/fzf-help (default)
-    --user      Install to ~/.local/share/fzf-help
-    -h, --help  Show this help message
-EOF
-}
-
-#######################################
-# Parse command line arguments
-#######################################
-parse_args() {
-    while [[ $# -gt 0 ]]; do
-        case $1 in
-            --root)
-                shift
-                ;;
-            --user)
-                plugin_dir="$HOME/.local/share/fzf-help"
-                root=false
-                shift
-                ;;
-            -h | --help)
-                usage
-                exit 0
-                ;;
-            *)
-                echo "Unknown option: $1"
-                usage
-                exit 1
-                ;;
-        esac
+is_installed() {
+    local file
+    for file in "${installed_files[@]}"; do
+        if [[ $file == "$1" ]]; then
+            return 0
+        fi
     done
+    return 1
 }
 
-abort() {
-    echo 'installation aborted'
-    exit 1
-}
+if (( EUID == 0 )); then
+    umask 022
+fi
+mkdir -p -- "$plugin_dir"
+stage=$(mktemp -d "$plugin_dir/.install.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
 
-#######################################
-# Install fzf-help with, or without root privileges, depending on the value of
-# the $root variable.
-#######################################
-install() {
-    echo "Installing fzf-help at: $plugin_dir"
-
-    makedir="mkdir -p $plugin_dir || abort"
-    copy="cp $this_dir/src/* $plugin_dir || abort"
-    copy_uninstall="cp $this_dir/uninstall $plugin_dir || abort"
-    if $root; then
-        echo "Installing as root"
-        eval "sudo $makedir"
-        eval "sudo $copy"
-        eval "sudo $copy_uninstall"
-    else
-        echo "Installing as user"
-        eval "$makedir"
-        eval "$copy"
-        eval "$copy_uninstall"
+# Prepare all files before replacing any part of the current installation.
+cp -- "$repo"/src/* "$repo/manual-install.bash" "$repo/uninstall" "$stage/"
+if (( EUID == 0 )); then
+    chmod a+rX "$stage"/*
+fi
+for file in "$stage"/*; do
+    name=${file##*/}
+    if [[ $name == *$'\n'* ]]; then
+        printf 'A file name contains a newline.\n' >&2
+        exit 1
     fi
+    if [[ -e $plugin_dir/$name || -L $plugin_dir/$name ]]; then
+        if ! is_installed "$plugin_dir/$name"; then
+            printf 'File already exists: %s. See the migration instructions in README.md.\n' "$plugin_dir/$name" >&2
+            exit 1
+        fi
+    fi
+    printf '%s\n' "$name"
+done > "$stage/.fzf-help-files"
 
-    echo 'Installation complete.'
-}
+obsolete=()
+for file in "${installed_files[@]}"; do
+    if [[ ! -e $stage/${file##*/} ]]; then
+        obsolete+=("$file")
+    fi
+done
 
-this_dir=$(dirname $(realpath ${BASH_SOURCE:-$0}))
-$this_dir/uninstall $@
-
-root=true
-plugin_dir=/usr/share/fzf-help
-parse_args $@
-install
+mv -- "$stage"/* "$plugin_dir/"
+if (( ${#obsolete[@]} )); then
+    rm -f -- "${obsolete[@]}"
+fi
+mv -- "$stage/.fzf-help-files" "$manifest"
+printf 'Installed fzf-help in %s.\n' "$plugin_dir"
