@@ -80,7 +80,7 @@ cd fzf-help
 Run the install command from the table. The manual scripts select the directory
 from the effective user ID. They never call `sudo`. Each manual installation
 includes a copy of `uninstall` and a list of installed files in `.fzf-help-files`.
-The uninstaller removes only the files on that list and the list itself.
+For version 3, the uninstaller removes only the files on that list and the list itself.
 
 Manual upgrades use temporary hard links to back up the installed files.
 If the file system does not support hard links, the upgrade stops before it
@@ -117,18 +117,26 @@ bind \ca fzf-help-widget
 
 ### Migration from version 2
 
-Version 3 removes `--user` and `--root`. Replace `./install --user` with
-`./install`. For a system installation, use `sudo ./install`. The same change
-applies to `./uninstall`.
+Version 3 still accepts `--user` for regular users and `--root` for root.
+Both options now show a deprecation warning. If the option conflicts with
+the effective user ID, the script stops before it changes files.
 
-- **User installation**. Version 2 has no file list. Move the old
-  `$HOME/.local/share/fzf-help` directory to a backup location before you run
-  `./install`. Keep any unrelated files from the backup.
-- **Manual system installation**. Install the new copy in
+- **User installation**. Run `./install` as your regular user. The installer
+  recognizes unmodified version 2 releases in `$HOME/.local/share/fzf-help`.
+  It upgrades them in place and preserves unrelated files. The shell path
+  stays the same. To remove an old user installation directly, run
+  `./uninstall` from the version 3 repository.
+- **Manual system installation**. Run `sudo ./install` to install in
   `/usr/local/share/fzf-help`. Update the `source` line in your shell
-  configuration. Remove only files from the old manual installation that no
-  package owns.
+  configuration. Both scripts leave `/usr/share/fzf-help` unchanged.
+  Remove only files from the old manual installation that no package owns.
 - **AUR installation only**. Upgrade the package as usual. The path stays the same.
+
+For a version 2 user installation, the scripts compare file names and contents
+with the release files. This step requires `sha256sum` or `shasum`. If the
+scripts cannot identify the release, move the old directory to a backup
+location. Run `./install` again. Keep your changes and unrelated files from
+the backup.
 
 If you used both the old system installer and the AUR, **do not run the old
 uninstaller**. It deletes the entire `/usr/share/fzf-help` directory.

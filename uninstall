@@ -7,7 +7,7 @@ source "$script_dir/manual-install.bash"
 parse_args "$@"
 read_manifest
 
-if [[ ! -f $manifest ]]; then
+if [[ ! -f $manifest ]] && (( ${#installed_files[@]} == 0 )); then
     printf 'No manual installation with a file list in %s.\n' "$plugin_dir"
     exit 0
 fi

@@ -17,6 +17,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # The migration tests read files from the version 2 release tags.
+          fetch-depth: 0
 
       - name: Install test dependencies
         run: |

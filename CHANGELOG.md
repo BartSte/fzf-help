@@ -16,12 +16,19 @@ If a change is breaking, this is mentioned and a major version is released.
 
 ## Improvement
 
-- **Breaking**: The manual scripts now use the effective user ID. They no longer
-  accept `--user` or `--root`. Regular users install in `$HOME/.local/share/fzf-help`.
+- **Breaking**: The manual scripts now use the effective user ID and never
+  call `sudo`. Regular users install in `$HOME/.local/share/fzf-help`.
   Root installs in `/usr/local/share/fzf-help`. See the
   [migration instructions](README.md#migration-from-version-2).
+- The manual scripts recognize unmodified version 2 user installations.
+  They leave old system installations in `/usr/share/fzf-help` unchanged.
 - Manual upgrades and removal preserve unrelated files. The AUR package keeps
   `/usr/share/fzf-help` and no longer includes the manual uninstaller.
+
+## Deprecated
+
+- The manual scripts still accept `--user` for regular users and `--root` for
+  root. Both options show a warning.
 
 # 2.5.0
 

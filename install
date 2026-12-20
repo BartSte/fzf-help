@@ -83,9 +83,12 @@ for file in "${installed_files[@]}"; do
 done
 if [[ -f $manifest ]]; then
     previous+=("$manifest")
-    ln -P -- "${previous[@]}" "$backup/"
 else
     added+=("$manifest")
+fi
+
+if (( ${#previous[@]} )); then
+    ln -P -- "${previous[@]}" "$backup/"
 fi
 
 trap rollback EXIT
